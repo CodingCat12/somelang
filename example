@@ -1,0 +1,23 @@
+let Vec2 = struct {
+    x: i32,
+    y: i32,
+};
+
+let TwoInts = tuple (i32, i32);
+
+let MyFunctionType = func i32 -> i32;
+let my_function: MyFunctionType = func x -> x + 5;
+
+try std::testing::expect_equal (10, my_function 5);
+
+let Square = Vec2;
+let Circle = struct {
+  radius: f32,
+};
+
+// this gets dispatched at compile time based on the type of the argument
+let area: func Square -> f32 = func square -> square.x * square.y;
+let area: func Circle -> f32 = func circle -> 2 * std::constants::PI * circle.radius;
+
+try std::testing::expect_equal (25.0, area Square { x: 5.0, y: 5.0 });
+try std::testing::expect_equal (10.0 * std::constants::PI, area Circle { radius: 5.0 });

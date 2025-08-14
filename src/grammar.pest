@@ -1,0 +1,23 @@
+WHITESPACE = _{ " " | "\t" | "\n" }
+COMMENT = _{ "//" ~ ANY* ~ "\n" }
+
+file = { SOI ~ statement* ~ EOI }
+
+expression = { atom | struct | tuple | function_call }
+statement = { (expression | declaration) ~ ";" }
+
+atom = { integer | float | string | char | boolean }
+struct = { identifier? ~ "{" ~ (identifier ~ ":" ~ expression ~ ",")* ~ "}" }
+tuple = { identifier? ~ "(" ~ (expression ~ ",")* ~ ")" }
+
+integer = @{ ("+" | "-")? ~ ASCII_DIGIT+ }
+float = @{ ("+" | "-")? ~ ASCII_DIGIT+ ~ "." ~ ASCII_DIGIT+ }
+string = @{ "\"" ~ (("\\\"" | !("\"") ~ ANY))* ~ "\"" }
+char = @{ "\'" ~ ( "\\'" | !("\'") ~ ANY ) ~ "\'" }
+boolean = { "true" | "false" }
+
+identifier = @{ !ASCII_DIGIT ~ (ASCII_ALPHANUMERIC | "_")+ }
+
+function_call = { identifier ~ expression }
+
+declaration = { "let" ~ "mut"? ~ identifier ~ (":" ~ identifier)? ~ "=" ~ expression }
